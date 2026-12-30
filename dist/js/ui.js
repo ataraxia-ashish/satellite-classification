@@ -24,6 +24,9 @@ window.SAT.ui = (function () {
   let currentFilterStatus = "loading";
   let noticeFadeTimerId = null;
   let noticeHideTimerId = null;
+  let classifyingDone = 0;
+  let classifyingTotal = 0;
+  let classifyingLabel = "";
 
   let lastClockStr = "";
   let lastAltStr = "";
@@ -502,13 +505,20 @@ window.SAT.ui = (function () {
     els.uploadInput.addEventListener("change", function () {
       const file = els.uploadInput.files && els.uploadInput.files[0];
       if (!file) return;
+      setClassifyingState(true, 0, 0, "Reading & parsing CSV...");
       const reader = new FileReader();
       reader.onload = function () {
-        if (callbacks.onUploadCsvText) {
-          callbacks.onUploadCsvText(String(reader.result || ""), file.name);
-        }
+        const text = String(reader.result || "");
+        requestAnimationFrame(function () {
+          setTimeout(function () {
+            if (callbacks.onUploadCsvText) {
+              callbacks.onUploadCsvText(text, file.name);
+            }
+          }, 0);
+        });
       };
       reader.onerror = function () {
+        setClassifyingState(false, 0, 0);
         setDataMessages("", "Failed to read uploaded file.");
       };
       reader.readAsText(file);
@@ -663,7 +673,20 @@ window.SAT.ui = (function () {
     renderNotices();
   }
 
-  function setClassifyingState(active, done, total) {
+  function updateClassifyingDisplay() {
+    if (!els.classifyingCount) return;
+    if (classifyingLabel && classifyingTotal <= 0) {
+      els.classifyingCount.textContent = classifyingLabel;
+      return;
+    }
+
+    const totalNum = Math.max(0, classifyingTotal);
+    const doneNum = Math.min(Math.max(0, classifyingDone), totalNum);
+    els.classifyingCount.textContent =
+      doneNum.toLocaleString() + " / " + totalNum.toLocaleString() + " objects";
+  }
+
+  function setClassifyingState(active, done, total, label) {
     const disabled = Boolean(active);
     if (els.uploadBtn) els.uploadBtn.disabled = disabled;
     if (els.addSatBtn) els.addSatBtn.disabled = disabled;
@@ -671,19 +694,18 @@ window.SAT.ui = (function () {
 
     if (!els.classifyingCard || !els.classifyingCount) return;
     if (!active) {
+      classifyingDone = 0;
+      classifyingTotal = 0;
+      classifyingLabel = "";
       els.classifyingCard.classList.add("hidden");
       return;
     }
 
-    const totalNum = typeof total === "number" ? total : 0;
-    const doneNum = typeof done === "number" ? done : 0;
-    if (totalNum > cfg.PREDICT_BATCH_SIZE) {
-      els.classifyingCount.textContent =
-        doneNum.toLocaleString() + " / " + totalNum.toLocaleString() + " objects";
-    } else {
-      els.classifyingCount.textContent =
-        totalNum.toLocaleString() + (totalNum === 1 ? " object" : " objects");
-    }
+    classifyingDone = typeof done === "number" ? done : 0;
+    classifyingTotal = typeof total === "number" ? total : 0;
+    classifyingLabel = label || "";
+
+    updateClassifyingDisplay();
     els.classifyingCard.classList.remove("hidden");
   }
 

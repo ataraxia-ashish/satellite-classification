@@ -205,9 +205,13 @@ window.SAT.main = (function () {
       window.SAT.ui.setClassifyingState(true, 0, satellites ? satellites.length : 0);
     }
 
-    const res = await window.SAT.data.fetchPredictions(satellites, function (done, total) {
+    const res = await window.SAT.data.fetchPredictions(satellites, function (done, total, batchComplete) {
       if (showCard) {
         window.SAT.ui.setClassifyingState(true, done, total);
+      }
+      if (batchComplete) {
+        window.SAT.satellites.refreshPredictionColors();
+        window.SAT.ui.updateFilterCounts("loading");
       }
     });
 
@@ -293,6 +297,7 @@ window.SAT.main = (function () {
   async function handleCsvUpload(csvText, fileName) {
     const parsed = window.SAT.data.parseUploadedCsv(csvText, fileName);
     if (parsed.error) {
+      window.SAT.ui.setClassifyingState(false, 0, 0);
       window.SAT.ui.setDataMessages("", parsed.error);
       return;
     }

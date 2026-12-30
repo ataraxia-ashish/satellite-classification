@@ -97,8 +97,8 @@ window.SAT.config = {
   LEO_MAX_ECCENTRICITY: 0.25,
   LEO_MAX_APOGEE_KM: 2000,
 
-  // Model API batch size (server.py max 50000 rows per request)
-  PREDICT_BATCH_SIZE: 50000,
+  // Model API batch size (2000 rows per request for progressive updates)
+  PREDICT_BATCH_SIZE: 2000,
 
   // Background SGP4 propagation interval (ms)
   BG_PROPAGATE_INTERVAL_MS: 1000,

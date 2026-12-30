@@ -880,29 +880,51 @@ window.SAT.data = (function () {
           columns: columns
         };
 
-        const resp = await fetch(cfg.API_BASE_URL + "/api/predict", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
+        let data = null;
+        let lastApiError = null;
+        let lastNetworkError = false;
 
-        if (!resp.ok) {
-          let detail = "HTTP " + resp.status;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          lastApiError = null;
+          lastNetworkError = false;
           try {
-            const errJson = await resp.json();
-            if (errJson && errJson.detail) {
-              detail = String(errJson.detail);
+            const resp = await fetch(cfg.API_BASE_URL + "/api/predict", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+
+            if (!resp.ok) {
+              let detail = "HTTP " + resp.status;
+              try {
+                const errJson = await resp.json();
+                if (errJson && errJson.detail) {
+                  detail = String(errJson.detail);
+                }
+              } catch (e) {
+                // Keep HTTP status message
+              }
+              lastApiError = detail;
+              continue;
             }
+
+            data = await resp.json();
+            break;
           } catch (e) {
-            // Keep HTTP status message
+            lastNetworkError = true;
           }
+        }
+
+        if (!data) {
           for (let i = 0; i < classifiable.length; i++) {
             clearPredictionFields(classifiable[i]);
           }
-          return { ok: true, model: null, apiError: detail };
+          if (lastNetworkError && !lastApiError) {
+            return { ok: false, model: null, apiError: null };
+          }
+          return { ok: true, model: null, apiError: lastApiError || "Prediction request failed" };
         }
 
-        const data = await resp.json();
         if (data && data.model) modelName = data.model;
 
         const results = data && data.results && typeof data.results === "object"
@@ -940,7 +962,7 @@ window.SAT.data = (function () {
         }
 
         if (typeof onProgress === "function") {
-          onProgress(Math.min(start + batch.length, classifiable.length), classifiable.length);
+          onProgress(Math.min(start + batch.length, classifiable.length), classifiable.length, true);
         }
       }
 
