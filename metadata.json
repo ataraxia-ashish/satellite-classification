@@ -1,0 +1,6 @@
+{
+  "name": "Satellite Tracker Test",
+  "description": "Interactive 3D Earth satellite tracker feasibility test using Three.js r128.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

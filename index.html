@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Satellite Tracker Test</title>
+  <meta name="description" content="Real-time 3D Earth & SGP4 LEO Debris Classifier Tracker powered by Three.js r128, satellite.js, and Python model API." />
+  <meta property="og:title" content="Satellite Tracker Test" />
+  <meta property="og:description" content="Real-time 3D Earth & SGP4 LEO Debris Classifier Tracker powered by Three.js r128, satellite.js, and Python model API." />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Full-screen Startup Loader -->
+  <div id="app-loader" role="status" aria-live="polite" aria-label="Loading Satellite Tracker">
+    <div class="loader-spinner" aria-hidden="true"></div>
+    <div class="loader-title">Satellite Tracker Test</div>
+    <div id="loader-status" class="loader-status">Loading Earth and satellite data...</div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <!-- Collapsed Top Bar Strip -->
+  <div id="top-bar-collapsed" class="hidden" aria-label="Collapsed toolbar">
+    <div id="utc-clock-collapsed">-- UTC</div>
+    <button id="topbar-expand-btn" type="button" class="btn-chip" aria-label="Expand controls">&#9660; Controls</button>
+  </div>
+
+  <!-- Top Control Bar -->
+  <header id="top-bar">
+    <div class="top-row">
+      <div class="brand-group">
+        <div id="app-title">Satellite Tracker Test</div>
+        <div id="utc-clock">-- UTC</div>
+      </div>
+
+      <div class="search-wrap">
+        <input
+          id="sat-search"
+          type="text"
+          placeholder="Search name or NORAD ID..."
+          autocomplete="off"
+          aria-label="Search satellite by name or NORAD ID"
+        />
+        <button id="search-clear-btn" type="button" aria-label="Clear search">&times;</button>
+        <div id="search-results" role="listbox"></div>
+      </div>
+
+      <div class="upload-actions">
+        <input id="csv-file-input" type="file" accept=".csv,text/csv,.txt,.tsv" hidden />
+        <button id="upload-csv-btn" type="button" class="btn-chip">Upload CSV</button>
+        <button id="data-table-btn" type="button" class="btn-chip">Data table</button>
+        <button id="add-sat-btn" type="button" class="btn-chip">Add satellite</button>
+        <button id="reset-default-btn" type="button" class="btn-chip">Reset to default</button>
+      </div>
+
+      <div id="time-controls" class="time-controls" aria-label="Time speed controls"></div>
+
+      <button id="topbar-collapse-btn" type="button" class="topbar-handle" title="Slide toolbar up" aria-label="Slide toolbar up">&#9650; Hide</button>
+    </div>
+
+    <div class="bottom-row">
+      <div id="pred-filters" class="filter-group" aria-label="Prediction class filter"></div>
+
+      <div class="toggle-group">
+        <label id="hide-others-wrap" class="checkbox-label hidden">
+          <input type="checkbox" id="hide-others-chk" />
+          <span>Hide other satellites</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="rings-chk" />
+          <span>Orbit zone layers</span>
+        </label>
+      </div>
+
+      <div class="legend" aria-label="Prediction color legend">
+        <span class="legend-item"><span class="dot" style="background:#ff3b5c;"></span>Debris-like</span>
+        <span class="legend-item"><span class="dot" style="background:#00e5ff;"></span>Active-like</span>
+        <span class="legend-item"><span class="dot" style="background:#22c55e;"></span>ISS</span>
+        <span class="legend-item"><span class="dot" style="background:#94a3b8;"></span>Unclassified</span>
+      </div>
+    </div>
+
+    <div id="notices-box" class="hidden" role="alert">
+      <div id="notices-list"></div>
+      <button id="notices-close-btn" type="button" class="notices-close-btn" title="Collapse notices" aria-label="Collapse notices">&times;</button>
+    </div>
+
+    <div class="status-row">
+      <span id="data-status"></span>
+    </div>
+  </header>
+
+  <!-- Corner Status Chip for Collapsed Notices -->
+  <button id="notices-chip" type="button" class="notices-chip hidden" aria-label="Show notices"></button>
+
+  <!-- Model Classifying Progress Card -->
+  <div id="classifying-card" class="classifying-card hidden" role="status" aria-live="polite">
+    <div class="classifying-spinner" aria-hidden="true"></div>
+    <div class="classifying-text">
+      <div class="classifying-title">Model is classifying objects...</div>
+      <div id="classifying-count" class="classifying-count">0 objects</div>
+    </div>
+  </div>
+
+  <!-- Slide-in Data Table Panel -->
+  <aside id="data-table-panel" aria-label="Loaded satellites data table">
+    <div class="table-panel-header">
+      <div class="table-panel-title-wrap">
+        <span class="table-panel-title">Loaded Objects</span>
+        <span id="data-table-count" class="table-count-badge">0</span>
+      </div>
+      <div class="table-panel-actions">
+        <button id="data-table-slide-btn" type="button" class="btn-chip" title="Slide panel out of the way">Slide &raquo;</button>
+        <button id="data-table-close-btn" type="button" class="panel-icon-btn" title="Close data table" aria-label="Close data table">&times;</button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table id="sat-data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>NORAD ID</th>
+            <th>Perigee km</th>
+            <th>Apogee km</th>
+            <th>Inclination</th>
+            <th>Eccentricity</th>
+            <th>Period min</th>
+            <th>Class</th>
+            <th>Debris-likeness</th>
+          </tr>
+        </thead>
+        <tbody id="data-table-body"></tbody>
+      </table>
+    </div>
+  </aside>
+
+  <!-- Slide-in Reopen Tab for Data Table -->
+  <button id="data-table-tab" type="button" class="data-table-tab hidden" aria-label="Restore data table">&laquo; Data table</button>
+
+  <!-- Add Satellite Modal -->
+  <div id="add-sat-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="add-sat-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="add-sat-title">Add LEO Satellite</h2>
+        <button id="add-sat-close-btn" type="button" class="panel-icon-btn" aria-label="Close add satellite form">&times;</button>
+      </div>
+      <form id="add-sat-form" novalidate>
+        <div class="form-grid">
+          <label class="form-field form-field-wide">
+            <span>Name (optional)</span>
+            <input id="add-name" type="text" placeholder="e.g. TEST SAT-1" />
+          </label>
+          <label class="form-field">
+            <span>NORAD ID</span>
+            <input id="add-norad" type="number" step="1" min="1" placeholder="e.g. 99001" required />
+          </label>
+          <label class="form-field form-field-wide">
+            <span>Epoch (UTC ISO)</span>
+            <input id="add-epoch" type="text" placeholder="2026-12-08T20:58:27Z" required />
+          </label>
+          <label class="form-field">
+            <span>Mean motion (rev/day)</span>
+            <input id="add-mm" type="number" step="any" placeholder="15.200000" required />
+          </label>
+          <label class="form-field">
+            <span>Eccentricity</span>
+            <input id="add-ecc" type="number" step="any" placeholder="0.001200" required />
+          </label>
+          <label class="form-field">
+            <span>Inclination (deg)</span>
+            <input id="add-inc" type="number" step="any" placeholder="53.05" required />
+          </label>
+          <label class="form-field">
+            <span>RAAN (deg)</span>
+            <input id="add-raan" type="number" step="any" placeholder="120.0" required />
+          </label>
+          <label class="form-field">
+            <span>Argument of perigee (deg)</span>
+            <input id="add-argp" type="number" step="any" placeholder="90.0" required />
+          </label>
+          <label class="form-field">
+            <span>Mean anomaly (deg)</span>
+            <input id="add-ma" type="number" step="any" placeholder="0.0" required />
+          </label>
+          <label class="form-field">
+            <span>BSTAR</span>
+            <input id="add-bstar" type="number" step="any" placeholder="0.0001" required />
+          </label>
+          <label class="form-field">
+            <span>Mean motion dot</span>
+            <input id="add-ndot" type="number" step="any" placeholder="0.00002" required />
+          </label>
+        </div>
+        <div id="add-sat-error" class="form-error hidden" role="alert"></div>
+        <div class="modal-actions">
+          <button id="add-sat-cancel-btn" type="button" class="btn-chip">Cancel</button>
+          <button type="submit" class="btn-chip btn-primary">Add satellite</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom Satellite Telemetry Panel -->
+  <section id="info-panel" aria-live="polite">
+    <div class="panel-header">
+      <div class="panel-title-wrap">
+        <span id="info-name">--</span>
+        <span id="info-norad">NORAD --</span>
+      </div>
+      <div class="panel-actions">
+        <button id="minimize-info-btn" type="button" class="panel-icon-btn" title="Minimize panel" aria-label="Minimize panel">&minus;</button>
+        <button id="close-btn" type="button" class="panel-icon-btn" title="Close panel" aria-label="Close panel">&times;</button>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-cell">
+        <div class="info-label">Altitude</div>
+        <div class="info-value" id="info-alt">-- km</div>
+      </div>
+      <div class="info-cell">
+        <div class="info-label">Speed</div>
+        <div class="info-value" id="info-speed">-- km/s</div>
+      </div>
+      <div class="info-cell">
+        <div class="info-label">Latitude</div>
+        <div class="info-value" id="info-lat">--&deg;</div>
+      </div>
+      <div class="info-cell">
+        <div class="info-label">Longitude</div>
+        <div class="info-value" id="info-lon">--&deg;</div>
+      </div>
+      <div class="info-cell">
+        <div class="info-label">Inclination</div>
+        <div class="info-value" id="info-inc">--&deg;</div>
+      </div>
+      <div class="info-cell">
+        <div class="info-label">Eccentricity</div>
+        <div class="info-value" id="info-ecc">--</div>
+      </div>
+      <div class="info-cell">
+        <div class="info-label">Orbital Period</div>
+        <div class="info-value" id="info-period">-- min</div>
+      </div>
+      <div class="info-cell">
+        <div class="info-label">Apogee / Perigee</div>
+        <div class="info-value" id="info-apogee-perigee">-- km</div>
+      </div>
+      <div class="info-cell">
+        <div class="info-label">Data Epoch Age</div>
+        <div class="info-value" id="info-epoch-age">--</div>
+      </div>
+    </div>
+
+    <div class="model-predictions-box">
+      <div class="model-predictions-title">Model predictions</div>
+      <div class="pred-line" id="info-pred-prob">Debris-likeness: &mdash;</div>
+      <div class="pred-line hidden" id="info-pred-class"></div>
+    </div>
+
+    <div class="panel-footer">
+      <span class="hint-text">Tap empty space or X to close</span>
+    </div>
+  </section>
+
+  <!-- Minimized Bottom Detail Tab -->
+  <button id="info-minimized-tab" type="button" class="info-minimized-tab hidden" aria-label="Restore satellite details">
+    <span id="info-tab-name">--</span>
+    <span class="info-tab-hint">Expand &#9650;</span>
+  </button>
+
+  <!-- External Libraries (no build step) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/satellite.js/4.1.3/satellite.min.js"></script>
+
+  <!-- Application Modules in Dependency Order -->
+  <script src="js/config.js"></script>
+  <script src="js/sun.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/earth.js"></script>
+  <script src="js/orbits.js"></script>
+  <script src="js/satellites.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
