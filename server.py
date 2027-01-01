@@ -4,6 +4,7 @@ Put this file in the project root (next to guarded_predict.py) and run:
     pip install fastapi "uvicorn[standard]"
     python server.py
 API:  http://127.0.0.1:8000   (docs: /docs)
+Ataraxia_Ashish
 """
 import os, math
 from typing import Any, Dict, List, Optional

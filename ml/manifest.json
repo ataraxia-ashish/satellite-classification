@@ -1,0 +1,155 @@
+{
+  "updated_ist": "2026-12-07 22:07 IST",
+  "snapshot_ist": "2026-12-07 20:34 IST",
+  "files": [
+    {
+      "file": "guarded_predict.py",
+      "bytes": 9613,
+      "kb": 9.4
+    },
+    {
+      "file": "test_model.py",
+      "bytes": 9571,
+      "kb": 9.3
+    },
+    {
+      "file": "models/debris_classifier_bundle.joblib",
+      "bytes": 107722,
+      "kb": 105.2
+    },
+    {
+      "file": "models/predict_helper.py",
+      "bytes": 549,
+      "kb": 0.5
+    },
+    {
+      "file": "data/cleaned_labeled.csv",
+      "bytes": 3130696,
+      "kb": 3057.3
+    },
+    {
+      "file": "raw/download_info.json",
+      "bytes": 1428,
+      "kb": 1.4
+    },
+    {
+      "file": "raw/gp_active.csv",
+      "bytes": 2557497,
+      "kb": 2497.6
+    },
+    {
+      "file": "raw/gp_cosmos-1408-debris.csv",
+      "bytes": 546,
+      "kb": 0.5
+    },
+    {
+      "file": "raw/gp_cosmos-2251-debris.csv",
+      "bytes": 90319,
+      "kb": 88.2
+    },
+    {
+      "file": "raw/gp_fengyun-1c-debris.csv",
+      "bytes": 304839,
+      "kb": 297.7
+    },
+    {
+      "file": "raw/gp_iridium-33-debris.csv",
+      "bytes": 16819,
+      "kb": 16.4
+    },
+    {
+      "file": "raw/satcat_active.csv",
+      "bytes": 1549796,
+      "kb": 1513.5
+    },
+    {
+      "file": "raw/satcat_cosmos-1408-debris.csv",
+      "bytes": 183861,
+      "kb": 179.6
+    },
+    {
+      "file": "raw/satcat_cosmos-2251-debris.csv",
+      "bytes": 178175,
+      "kb": 174.0
+    },
+    {
+      "file": "raw/satcat_fengyun-1c-debris.csv",
+      "bytes": 354134,
+      "kb": 345.8
+    },
+    {
+      "file": "raw/satcat_iridium-33-debris.csv",
+      "bytes": 67802,
+      "kb": 66.2
+    },
+    {
+      "file": "results/final_summary.txt",
+      "bytes": 2513,
+      "kb": 2.5
+    },
+    {
+      "file": "results/lobo_per_breakup_f1.csv",
+      "bytes": 634,
+      "kb": 0.6
+    },
+    {
+      "file": "results/oof_predictions.csv",
+      "bytes": 391614,
+      "kb": 382.4
+    },
+    {
+      "file": "results/part_a/apogee_band_km_share_pct.csv",
+      "bytes": 219,
+      "kb": 0.2
+    },
+    {
+      "file": "results/part_a/inclination_band_deg_share_pct.csv",
+      "bytes": 176,
+      "kb": 0.2
+    },
+    {
+      "file": "results/part_a/lat_df.csv",
+      "bytes": 75605335,
+      "kb": 73833.3
+    },
+    {
+      "file": "results/part_a/perigee_band_km_share_pct.csv",
+      "bytes": 220,
+      "kb": 0.2
+    },
+    {
+      "file": "config/config.json",
+      "bytes": 2127,
+      "kb": 2.1
+    },
+    {
+      "file": "config/features.json",
+      "bytes": 1201,
+      "kb": 1.2
+    },
+    {
+      "file": "config/label_rules.json",
+      "bytes": 1168,
+      "kb": 1.1
+    },
+    {
+      "file": "config/rebuild_params.json",
+      "bytes": 141,
+      "kb": 0.1
+    },
+    {
+      "file": "config/requirements_freeze.txt",
+      "bytes": 121,
+      "kb": 0.1
+    }
+  ],
+  "figures": [
+    "01_latitude_density_ratio.png",
+    "02_perigee_altitude_share.png",
+    "03_apogee_altitude_share.png",
+    "04_perigee_vs_apogee_scatter.png",
+    "05_random_vs_lobo_f1.png",
+    "06_oof_confusion_matrix_histgb.png",
+    "07_fp_fn_by_altitude_band.png"
+  ]
+}

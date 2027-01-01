@@ -1,0 +1,35 @@
+=== SPACE DEBRIS ANALYSIS - FINAL SUMMARY (snapshot 2026-12-07 20:34 IST) ===
+
+DATA: 19610 objects (active 16929 = 86.33%, debris 2681 = 13.67%). CelesTrak GP + SATCAT.
+Debris = 3 breakups only: FY-1C 1991, Cosmos-2251 581, Iridium-33 107 (+ Cosmos-1408 2 rows).
+
+PART A - LATITUDE / ALTITUDE
+ 1. Debris density peaks at high latitude: 82.5N 4.20x, 77.5N 4.00x, 72.5N 3.43x, 82.5S 3.42x (active 1.61/0.87/0.75/2.17).
+ 2. Share above 60 deg lat: debris 33.2% vs active 11.8%. Above 75 deg: 11.3% vs 4.5%.
+ 3. Perigee: debris 66.8% in 600-800 km; active 71.4% in 400-600 km.
+ 4. Apogee: debris 47.6% in 800-1000 km; active 71% in 400-600 km. Active above 35000 km 3.6%, debris 0.
+ 5. Cause: breakups happened in polar/near-polar orbits. Debris sits where those events happened.
+
+PART B - CLASSIFICATION (no INCLINATION, 9 features)
+ 1. Random 5-fold OOF F1_debris: HistGB 0.971 (inflated, siblings leak across folds).
+ 2. Honest score, leave-one-breakup-out: HistGB 0.816, RF 0.815, LogReg 0.630.
+ 3. Optimism gap 0.155. Report 0.82, not 0.97.
+ 4. INCLINATION removed: with it, LOBO F1 collapsed (HistGB 0.272). It memorised breakup fingerprints.
+ 5. Hard cases (HistGB): active above 700 km FP rate 0.0175; debris below 600 km recall 0.825.
+ 6. LogReg active above 700 km FP rate 0.399. Weak. Fails on NaN. Not recommended.
+ 7. HistGB OOF errors: FP 105, FN 50. FP = active sats at 600-800 km, ~90 deg incl (median perigee 613, apogee 740).
+    SSO active FP rate 1.28% vs 0.43% rest, but counts SSO 48 vs non-SSO 57. SSO is not the main source.
+ 8. FN: Iridium-33 missed 12.1%, Cosmos-2251 2.2%, FY-1C 1.1%, Cosmos-1408 2/2.
+ 9. Shuffled-label F1 0.218 (balanced weights give ~0.2 with no signal) -> no leakage found.
+
+HONEST LIMITS
+ 1. Debris class = 3 breakup events. Not general debris (rocket bodies, paint flecks, mission debris absent).
+ 2. Model learns 'orbit unlike active fleet', not 'is debris'. New debris in active-like orbits will be missed.
+ 3. Generalisation to unseen breakups ~0.82 F1. FY-1C recall without inclination only 0.55-0.57 for tree models.
+ 4. Debris 99.7% LEO. No HEO/GEO debris represented. Do not apply outside LEO.
+ 5. Snapshot only. No time evolution. Final models trained on all rows, no held-out set.
+ 6. Cosmos-1408 (2 rows) and Iridium low-altitude (n=12) are too small to trust.
+ 7. Not an operational tool. Real catalogs use tracking and origin records.
+
+OUT OF SCOPE: reentry, collision risk, Kessler simulation.
+SAVED MODEL: /content/models/debris_classifier_bundle.joblib
